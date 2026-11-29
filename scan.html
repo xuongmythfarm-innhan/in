@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mythfarm – Quét QR</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--tx:#1b2a22;--mut:#6a766f;--line:#dfe4df;--pri:#2c6247}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--card:#1d251f;--tx:#e8eee9;--mut:#9aa8a0;--line:#2c382f;--pri:#4a9a73}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding:12px 16px 40px;max-width:520px;margin-inline:auto}
+h1{font-size:20px;margin:6px 0 4px}.muted{color:var(--mut);font-size:14px}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1/1;margin:12px 0}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;inset:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.msg{padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:10px 0}
+.ok{background:#e3f1ea;color:#1d5a3b;border-color:transparent;font-weight:600;word-break:break-all}
+.err{background:#fbe9e7;color:#8c1d18;border-color:transparent}
+button{font:inherit;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.pri{background:var(--pri);color:#fff;border-color:transparent;font-weight:600}
+input[type=text]{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;margin:6px 0}
+</style></head><body>
+<h1>Quét QR nhãn lô</h1>
+<div class="muted" id="sub">Hướng camera vào mã QR trên nhãn. Quét xong tự quay lại app nhập liệu.</div>
+<div class="cam" id="cam"><video id="v" playsinline muted></video><div class="frame"></div></div>
+<div class="msg" id="st">Đang mở camera…</div>
+<details id="man"><summary class="muted">Không quét được? Dán mã lô vào đây</summary>
+<input type="text" id="code" placeholder="NL-TR-1126-TCT-…" autocomplete="off"><button class="pri" id="go" style="width:100%">Dùng mã này</button></details>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var P={};location.hash.slice(1).split("&").forEach(function(kv){var i=kv.indexOf("=");if(i>0)P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
+var app=P.app||"",st=P.st||"",stream=null,done=false,timer=null;
+function say(t,c){var e=$("st");e.textContent=t;e.className="msg"+(c?" "+c:"")}
+function back(code){
+  if(done)return;done=true;stop();
+  if(!app){say("Mã: "+code+" — thiếu địa chỉ app. Hãy mở trang này từ nút “Quét QR” trong app.","err");return}
+  say("✔ "+code,"ok");
+  var u=app+(app.indexOf("?")>=0?"&":"?")+"scan="+encodeURIComponent(code)+(st?"&st="+encodeURIComponent(st):"")+"&t="+Date.now();
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  setTimeout(function(){location.href=u},350);
+}
+function stop(){clearInterval(timer);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
+$("go").onclick=function(){var c=$("code").value.trim();if(c)back(c)};
+if(!app)say("Trang này cần mở từ nút “Quét QR” trong app nhập liệu (để biết quay lại đâu).","err");
+if(!("BarcodeDetector" in window)){
+  $("cam").style.display="none";$("man").open=true;
+  say("Trình duyệt này chưa hỗ trợ quét trong trang. Dùng Chrome trên Android, hoặc quét bằng camera điện thoại rồi dán mã vào ô bên dưới.","err");
+}else if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  $("cam").style.display="none";$("man").open=true;say("Không truy cập được camera. Dán mã lô vào ô bên dưới.","err");
+}else{
+  var det=new BarcodeDetector({formats:["qr_code"]});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}).then(function(s){
+    stream=s;var v=$("v");v.srcObject=s;return v.play();
+  }).then(function(){
+    say("Đưa mã QR vào khung…");
+    timer=setInterval(function(){
+      var v=$("v");if(done||v.readyState<2)return;
+      det.detect(v).then(function(r){if(r&&r.length&&r[0].rawValue)back(String(r[0].rawValue).trim())}).catch(function(){});
+    },250);
+  }).catch(function(e){
+    $("cam").style.display="none";$("man").open=true;
+    say(e&&e.name==="NotAllowedError"?"Chưa cho phép dùng camera. Bấm biểu tượng khóa trên thanh địa chỉ → Cho phép Camera, rồi tải lại trang.":"Không mở được camera ("+(e&&e.name||e)+"). Dán mã lô vào ô bên dưới.","err");
+  });
+}
+window.addEventListener("pagehide",stop);
+})();
+</script></body></html>
