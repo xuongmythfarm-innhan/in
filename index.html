@@ -1333,7 +1333,7 @@ function drawTall(cv, r, c) {
   var limit = H - 52;
   for (var k = 0; k < rows.length && y + 32 <= limit; k++) { ctx.font = "26px Arial, sans-serif"; ctx.fillText(fitLine(ctx, rows[k], W - 2 * M, 26, 16, false), M, y); y += 32; }
   ctx.fillRect(M, H - 46, W - 2 * M, 2); ctx.textAlign = "center"; ctx.font = "20px Arial, sans-serif";
-  ctx.fillText("Botanical Care - Eco Living · ISO 22000", W / 2, H - 36); ctx.textAlign = "left";
+  ctx.fillText(fitLine(ctx, "Làm đúng quy trình - Làm đâu sạch đó - ISO 22000", W - 2 * M, 20, 12, false), W / 2, H - 36); ctx.textAlign = "left";
 }
 
 function outCanvas(cv) {
@@ -1344,7 +1344,7 @@ function outCanvas(cv) {
 }
 // ------------------------------------------------------------------ máy in Bluetooth (BLE)
 var PR = { dev: null, ch: null, mtu: 100 };
-var PSET = { proto: ls("mf_proto2") || "cpcl", rot: ls("mf_rot") || "0", inv: ls("mf_inv") === "1", copies: 1 };
+var PSET = { proto: ls("mf_proto") || "tspl", rot: ls("mf_rot") || "0", inv: ls("mf_inv") === "1", copies: 1 };
 var PSVC = [0xff00, 0xffe0, 0xfee7, 0x18f0, 0xae30, 0xff12, 0xfff0, 0xfe59, "49535343-fe7d-4ae5-8fa9-9fafd205e455", "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "0000ff00-0000-1000-8000-00805f9b34fb"];
 
 function prState() {
@@ -1417,7 +1417,7 @@ function prJob(oc) {
   // CPCL: bit 1 = chấm đen, dữ liệu dạng hex
   var hex = "", H16 = "0123456789ABCDEF";
   for (i = 0; i < m.bits.length; i++) { var v = inv ? (~m.bits[i]) & 255 : m.bits[i]; hex += H16[v >> 4] + H16[v & 15]; }
-  return ascii("! 0 200 200 " + m.h + " " + n + "\r\nPW " + m.w + "\r\nEG " + m.wb + " " + m.h + " 0 0 " + hex + "\r\nFORM\r\nPRINT\r\n"); // FORM: kéo giấy tới đầu tem kế tiếp (cảm biến khe), mỗi lần chỉ 1 tem
+  return ascii("! 0 200 200 " + m.h + " " + n + "\r\nPW " + m.w + "\r\nEG " + m.wb + " " + m.h + " 0 0 " + hex + "\r\nPRINT\r\n");
 }
 function prPrint(cv, say) {
   var oc = outCanvas(cv); say("Đang kết nối máy in…");
@@ -1462,7 +1462,7 @@ function printerBox(cv, r, c) {
     sel.style.cssText = "font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;max-width:60%";
     sel.onchange = function () { onchg(sel.value); }; w.appendChild(sel); return w;
   };
-  det.appendChild(mk("Lệnh in:", [["tspl", "TSPL (Xprinter, Gprinter, Munbyn…)"], ["escpos", "ESC/POS (máy in hóa đơn/nhiệt)"], ["cpcl", "CPCL (HPRT HM-A300E, Zebra di động) – khuyên dùng"]], PSET.proto, function (v) { PSET.proto = v; ls("mf_proto2", v); }));
+  det.appendChild(mk("Lệnh in:", [["tspl", "TSPL (Xprinter, Gprinter, Munbyn…)"], ["escpos", "ESC/POS (máy in hóa đơn/nhiệt)"], ["cpcl", "CPCL (HPRT, Zebra di động)"]], PSET.proto, function (v) { PSET.proto = v; ls("mf_proto", v); }));
   det.appendChild(mk("Hướng giấy:", [["0", "Dọc: 70 rộng × 100 dài"], ["90", "Xoay: 100 rộng × 70 dài"]], PSET.rot, function (v) { PSET.rot = v; ls("mf_rot", v); }));
   det.appendChild(mk("Số bản:", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], String(PSET.copies), function (v) { PSET.copies = +v; }));
   var iw = el("label", "muted"); iw.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px"; var ic = el("input"); ic.type = "checkbox"; ic.checked = PSET.inv;
