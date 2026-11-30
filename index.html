@@ -14,6 +14,7 @@ input[type=text]{width:100%;font:inherit;padding:10px;border-radius:10px;border:
 .code{font:600 15px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 </style></head><body>
 <h1>In nhãn Mythfarm</h1>
+<div class="muted" id="verline" style="font-weight:700"></div>
 <div class="muted">Trang in trực tiếp qua Bluetooth. Mở từ nút “In trực tiếp” trong app nhập liệu.</div>
 <div id="app"></div>
 <script>
@@ -1344,7 +1345,8 @@ function outCanvas(cv) {
 }
 // ------------------------------------------------------------------ máy in Bluetooth (BLE)
 var PR = { dev: null, ch: null, mtu: 100 };
-var PSET = { proto: ls("mf_proto2") || "cpcl", rot: ls("mf_rot") || "0", inv: ls("mf_inv") === "1", copies: 1 };
+var PRINT_VER = "2026-11-30-r";
+var PSET = { proto: ls("mf_proto3") || "cpcl", rot: ls("mf_rot") || "0", inv: ls("mf_inv") === "1", copies: 1 };
 var PSVC = [0xff00, 0xffe0, 0xfee7, 0x18f0, 0xae30, 0xff12, 0xfff0, 0xfe59, "49535343-fe7d-4ae5-8fa9-9fafd205e455", "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "0000ff00-0000-1000-8000-00805f9b34fb"];
 
 function prState() {
@@ -1400,6 +1402,7 @@ function mono(oc) {
   }
   return { bits: out, wb: wb, w: W, h: H };
 }
+setInterval(function () { var e = document.getElementById("verline"); if (e) e.textContent = "Bản trang in " + PRINT_VER + " · lệnh in: " + String(PSET.proto).toUpperCase() + (PSET.proto === "cpcl" ? " (đúng cho HPRT HM-A300E)" : " (SAI cho HPRT HM-A300E, hãy chọn CPCL ở mục Lệnh in)"); }, 400);
 function prJob(oc) {
   var m = mono(oc), wmm = Math.round(oc.width / DPM), hmm = Math.round(oc.height / DPM), n = Math.max(1, PSET.copies | 0), inv = PSET.inv, i, b;
   if (PSET.proto === "tspl") {
@@ -1462,7 +1465,7 @@ function printerBox(cv, r, c) {
     sel.style.cssText = "font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;max-width:60%";
     sel.onchange = function () { onchg(sel.value); }; w.appendChild(sel); return w;
   };
-  det.appendChild(mk("Lệnh in:", [["tspl", "TSPL (Xprinter, Gprinter, Munbyn…)"], ["escpos", "ESC/POS (máy in hóa đơn/nhiệt)"], ["cpcl", "CPCL (HPRT HM-A300E, Zebra di động) – khuyên dùng"]], PSET.proto, function (v) { PSET.proto = v; ls("mf_proto2", v); }));
+  det.appendChild(mk("Lệnh in:", [["tspl", "TSPL (Xprinter, Gprinter, Munbyn…)"], ["escpos", "ESC/POS (máy in hóa đơn/nhiệt)"], ["cpcl", "CPCL (HPRT HM-A300E, Zebra di động) – khuyên dùng"]], PSET.proto, function (v) { PSET.proto = v; ls("mf_proto3", v); }));
   det.appendChild(mk("Hướng giấy:", [["0", "Dọc: 70 rộng × 100 dài"], ["90", "Xoay: 100 rộng × 70 dài"]], PSET.rot, function (v) { PSET.rot = v; ls("mf_rot", v); }));
   det.appendChild(mk("Số bản:", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]], String(PSET.copies), function (v) { PSET.copies = +v; }));
   var iw = el("label", "muted"); iw.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px"; var ic = el("input"); ic.type = "checkbox"; ic.checked = PSET.inv;
